@@ -1,0 +1,22 @@
+name: Compilar VST3
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -A x64
+      - run: cmake --build build --config Release --parallel
+      - run: Compress-Archive -Path "build/NoiseCosmion_artefacts/Release/VST3/Noise Cosmion.vst3" -DestinationPath NoiseCosmion-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NoiseCosmion-Windows
+          path: NoiseCosmion-Windows.zip
+      - name: Publicar descarga directa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1.0.${{ github.run_number }}" NoiseCosmion-Windows.zip --title "Noise Cosmion 1.0.${{ github.run_number }}" --notes "VST3 para Windows 64 bits" --target ${{ github.sha }}
